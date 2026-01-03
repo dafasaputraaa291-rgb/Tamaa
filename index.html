@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Always Dilzx Pro - WhatsApp Bug System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #ff0000;
+            --primary-dark: #990000;
+            --secondary: #00ccff;
+            --bg-dark: #0a0a14;
+            --bg-darker: #05050a;
+            --text: #ffffff;
+            --text-dim: #aaaaaa;
+            --success: #00ff88;
+            --warning: #ffaa00;
+            --danger: #ff4444;
+            --matrix: #00ff41;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Courier New', monospace;
+        }
+        
+        body {
+            background: radial-gradient(circle at center, var(--bg-darker), #000);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            background: 
+                linear-gradient(rgba(0, 255, 65, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 65, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.3;
+        }
+        
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: linear-gradient(
+                to bottom,
+                transparent 50%,
+                rgba(0, 255, 255, 0.03) 50%
+            );
+            background-size: 100% 4px;
+            z-index: 1;
+            opacity: 0.5;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: rgba(10, 10, 20, 0.95);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 
+                0 0 30px rgba(255, 0, 0, 0.4),
+                0 0 60px rgba(0, 100, 255, 0.2),
+                inset 0 0 20px rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(255, 0, 0, 0.3);
+            position: relative;
+            z-index: 2;
+            backdrop-filter: blur(5px);
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff0000, #00ccff, #ff0000, #00ccff);
+            z-index: -1;
+            border-radius: 17px;
+            animation: borderGlow 3s linear infinite;
+            opacity: 0.7;
+        }
+        
+        @keyframes borderGlow {
+            0% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+            100% { opacity: 0.5; }
+        }
+        
+        .header {
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .header-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+            object-fit: cover;
+        }
+        
+        .header-content {
+            flex: 1;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 900;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.7);
+        }
+        
+        .header .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 5px;
+            font-weight: 300;
+        }
+        
+        .role-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .content {
+            padding: 25px;
+        }
+        
+        .info-panel {
+            background: linear-gradient(135deg, rgba(30, 30, 50, 0.8), rgba(20, 20, 40, 0.9));
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .info-row:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .info-label {
+            font-size: 14px;
+            color: var(--text-dim);
+        }
+        
+        .info-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .target-section {
+            background: linear-gradient(135deg, rgba(40, 40, 60, 0.8), rgba(30, 30, 50, 0.9));
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 100, 255, 0.3);
+        }
+        
+        .section-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .phone-input-container {
+            display: flex;
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 15px;
+        }
+        
+        .country-code {
+            padding: 12px 15px;
+            background-color: rgba(255, 0, 0, 0.3);
+            color: var(--text);
+            font-size: 14px;
+            min-width: 70px;
+            text-align: center;
+        }
+        
+        .phone-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 12px 15px;
+            color: var(--text);
+            font-size: 16px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .phone-input:focus {
+            outline: none;
+        }
+        
+        .bug-selection {
+            margin-bottom: 25px;
+        }
+        
+        .bug-select-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-dim);
+        }
+        
+        .bug-select {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .bug-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+        }
+        
+        .bug-select option {
+            background-color: rgba(20, 20, 40, 0.9);
+            color: white;
+        }
+        
+        .processing-section {
+            background-color: rgba(30, 30, 40, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .processing-text {
+            font-size: 18px;
+            color: var(--primary);
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+        
+        .dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .dot {
+            width: 12px;
+            height: 12px;
+            background-color: var(--primary);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+        
+        .dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        .dot:nth-child(4) {
+            animation-delay: 0.6s;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.3;
+                transform: scale(0.8);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.1);
+            }
+        }
+        
+        .send-bug-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            box-shadow: 0 5px 15px rgba(255, 0, 0, 0.3);
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .send-bug-btn:hover:not(:disabled) {
+            background: linear-gradient(90deg, #ff3333, #aa0000);
+            box-shadow: 0 8px 20px rgba(255, 0, 0, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .send-bug-btn:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+        
+        .send-bug-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .send-bug-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            animation: btnShine 3s infinite;
+        }
+        
+        @keyframes btnShine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+        
+        .result-container {
+            background-color: rgba(20, 20, 30, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            display: none;
+        }
+        
+        .result-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .result-details {
+            font-size: 14px;
+            color: var(--text-dim);
+            line-height: 1.6;
+        }
+        
+        .result-item {
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .result-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .log-container {
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            border: 1px solid rgba(0, 100, 255, 0.2);
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+        
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-dim);
+        }
+        
+        .log-entry.success {
+            color: var(--success);
+        }
+        
+        .log-entry.error {
+            color: var(--danger);
+        }
+        
+        .log-entry.warning {
+            color: var(--warning);
+        }
+        
+        .log-entry.info {
+            color: var(--secondary);
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 15px;
+            font-size: 12px;
+            color: var(--text-dim);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background-color: rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, rgba(20, 20, 40, 0.95), rgba(10, 10, 20, 0.98));
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 0 50px rgba(255, 0, 0, 0.3);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+        
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+        
+        .modal-header {
+            font-size: 24px;
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+        
+        .modal-body {
+            color: var(--text-dim);
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        .modal-btn {
+            padding: 12px 25px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: block;
+            margin: 0 auto;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .modal-btn:hover {
+            background: linear-gradient(90deg, #ff3333, #aa0000);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: linear-gradient(90deg, rgba(255, 0, 0, 0.9), rgba(100, 0, 0, 0.9));
+            border-radius: 8px;
+            color: var(--text);
+            font-weight: bold;
+            z-index: 1001;
+            transform: translateX(150%);
+            transition: transform 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            max-width: 350px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background: linear-gradient(90deg, rgba(0, 255, 136, 0.9), rgba(0, 150, 80, 0.9));
+        }
+        
+        .notification.error {
+            background: linear-gradient(90deg, rgba(255, 68, 68, 0.9), rgba(150, 0, 0, 0.9));
+        }
+        
+        .notification.warning {
+            background: linear-gradient(90deg, rgba(255, 170, 0, 0.9), rgba(150, 100, 0, 0.9));
+        }
+        
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+        
+        .glitch {
+            animation: glitch 0.3s;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                max-width: 100%;
+            }
+            
+            .header {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+            
+            .header-logo {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .header h1 {
+                font-size: 22px;
+            }
+            
+            .content {
+                padding: 15px;
+            }
+            
+            .send-bug-btn {
+                padding: 15px;
+                font-size: 18px;
+            }
+            
+            .role-badge {
+                position: static;
+                margin-top: 10px;
+                display: inline-block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="matrix-bg"></div>
+    <div class="scanlines"></div>
+    
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+    
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">ALWAYS DILZX PRO</div>
+            <div class="modal-body">
+                <p>Masukkan kredensial untuk mengakses sistem</p>
+                <div style="margin: 25px 0;">
+                    <input type="text" id="username" placeholder="Username" style="width: 100%; padding: 12px; margin-bottom: 15px; background-color: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white;">
+                    <input type="password" id="password" placeholder="Password" style="width: 100%; padding: 12px; margin-bottom: 15px; background-color: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white;">
+                </div>
+                <button class="modal-btn" id="loginBtn">MASUK</button>
+                <div id="errorMessage" style="color: #ff6666; margin-top: 15px; font-size: 14px;"></div>
+                <div style="margin-top: 20px; font-size: 12px; color: #aaa;">
+                    <p>Kredensial Default:</p>
+                    <p>Username: <span style="color: var(--primary)">admin</span></p>
+                    <p>Password: <span style="color: var(--primary)">dilzx123</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Success Modal -->
+    <div class="modal" id="successModal">
+        <div class="modal-content">
+            <div class="modal-header" style="color: var(--success);">BUG TERKIRIM!</div>
+            <div class="modal-body">
+                <div style="font-size: 80px; color: var(--success); text-align: center; margin: 20px 0;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <p>Bug <span id="sentBugName" style="color: var(--primary); font-weight: bold;"></span> berhasil dikirim ke target!</p>
+                <p style="margin-top: 10px;">Target: <span id="sentTargetNumber" style="color: var(--warning);"></span></p>
+                <p style="margin-top: 10px; font-size: 14px;">Status: <span style="color: var(--success);">TERINFESTASI</span></p>
+            </div>
+            <button class="modal-btn" id="closeSuccessBtn">TUTUP</button>
+        </div>
+    </div>
+    
+    <!-- Main App -->
+    <div class="container" id="appContainer" style="display: none;">
+        <div class="header">
+            <img src="https://files.catbox.moe/x5ae5i.jpg" alt="Always Dilzx Logo" class="header-logo">
+            <div class="header-content">
+                <h1>Always Dilzx Pro</h1>
+                <div class="subtitle">WHATSAPP BUG SYSTEM</div>
+            </div>
+            <div class="role-badge">ROLE OWNER</div>
+        </div>
+        
+        <div class="content">
+            <div class="info-panel">
+                <div class="info-row">
+                    <div class="info-label">EXPIRES</div>
+                    <div class="info-value">Permanent</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">MODE</div>
+                    <div class="info-value">One Tap, One Dead</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Number Targets</div>
+                    <div class="info-value">1</div>
+                </div>
+            </div>
+            
+            <div class="target-section">
+                <div class="section-title">
+                    <i class="fas fa-crosshairs"></i>
+                    <span>TARGET NOMOR WHATSAPP</span>
+                </div>
+                
+                <div class="phone-input-container">
+                    <div class="country-code">+62</div>
+                    <input type="text" class="phone-input" id="targetNumber" placeholder="85779177985" maxlength="12" value="85779177985">
+                </div>
+                
+                <div class="bug-selection">
+                    <label class="bug-select-label">
+                        <i class="fas fa-bug"></i>
+                        PILIH BUG
+                    </label>
+                    <select class="bug-select" id="bugType">
+                        <option value="forceClose">Force Close WA</option>
+                        <option value="alwaysDilzx" selected>Always Dilzx</option>
+                        <option value="unlimitedCrash">Unlimited Crash</option>
+                        <option value="spamNotif">Spam Notification</option>
+                        <option value="accountLock">Account Lock</option>
+                        <option value="batteryDrain">Battery Drain</option>
+                        <option value="dataWipe">Data Wipe</option>
+                        <option value="messageLoop">Message Loop</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="processing-section" id="processingSection">
+                <div class="processing-text" id="processingText">READY TO SEND BUG</div>
+                <div class="dots" id="processingDots">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </div>
+            
+            <button class="send-bug-btn" id="sendBugBtn">
+                <i class="fas fa-paper-plane"></i>
+                KIRIM BUG KE TARGET
+            </button>
+            
+            <div class="result-container" id="resultContainer">
+                <div class="result-title">
+                    <i class="fas fa-check-circle"></i>
+                    <span>BUG BERHASIL DIKIRIM</span>
+                </div>
+                <div class="result-details" id="resultDetails">
+                    <!-- Hasil akan diisi oleh JavaScript -->
+                </div>
+            </div>
+            
+            <div class="log-container" id="logContainer">
+                <div class="log-entry info">[SYSTEM] Always Dilzx Pro v2.0 initialized</div>
+                <div class="log-entry info">[SYSTEM] Ready to send WhatsApp bug</div>
+                <div class="log-entry info">[SYSTEM] Target: +6285779177985</div>
+                <div class="log-entry info">[SYSTEM] Selected bug: Always Dilzx</div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            &copy; 2023 Always Dilzx Pro - WhatsApp Bug System
+        </div>
+    </div>
+
+    <script>
+        // Data aplikasi
+        const appData = {
+            isLoggedIn: false,
+            isSendingBug: false,
+            logs: [],
+            bugs: {
+                forceClose: {
+                    name: "Force Close WA",
+                    description: "Memaksa WhatsApp menutup segera di perangkat target",
+                    successRate: 95,
+                    detectionRisk: 2,
+                    effect: "Aplikasi WhatsApp akan crash saat dibuka"
+                },
+                alwaysDilzx: {
+                    name: "Always Dilzx",
+                    description: "Bug permanen yang mengganggu WhatsApp secara terus-menerus",
+                    successRate: 100,
+                    detectionRisk: 1,
+                    effect: "WhatsApp tidak dapat berfungsi normal"
+                },
+                unlimitedCrash: {
+                    name: "Unlimited Crash",
+                    description: "Menyebabkan WhatsApp crash berulang kali saat dibuka",
+                    successRate: 90,
+                    detectionRisk: 3,
+                    effect: "WhatsApp crash loop"
+                },
+                spamNotif: {
+                    name: "Spam Notification",
+                    description: "Membanjiri target dengan notifikasi tak terbatas",
+                    successRate: 98,
+                    detectionRisk: 4,
+                    effect: "Notifikasi spam terus menerus"
+                },
+                accountLock: {
+                    name: "Account Lock",
+                    description: "Mengunci akun WhatsApp target sementara",
+                    successRate: 85,
+                    detectionRisk: 5,
+                    effect: "Akun WhatsApp terkunci 24 jam"
+                },
+                batteryDrain: {
+                    name: "Battery Drain",
+                    description: "Menguras baterai dengan cepat saat WhatsApp dibuka",
+                    successRate: 88,
+                    detectionRisk: 2,
+                    effect: "Baterai cepat habis"
+                },
+                dataWipe: {
+                    name: "Data Wipe",
+                    description: "Menghapus data WhatsApp di perangkat target",
+                    successRate: 80,
+                    detectionRisk: 8,
+                    effect: "Data chat terhapus"
+                },
+                messageLoop: {
+                    name: "Message Loop",
+                    description: "Menyebabkan pesan terkirim berulang-ulang",
+                    successRate: 92,
+                    detectionRisk: 3,
+                    effect: "Pesan terkirim berulang"
+                }
+            }
+        };
+        
+        // DOM Elements
+        const loginModal = document.getElementById('loginModal');
+        const appContainer = document.getElementById('appContainer');
+        const loginBtn = document.getElementById('loginBtn');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const errorMessage = document.getElementById('errorMessage');
+        const notification = document.getElementById('notification');
+        const sendBugBtn = document.getElementById('sendBugBtn');
+        const processingText = document.getElementById('processingText');
+        const processingDots = document.getElementById('processingDots');
+        const processingSection = document.getElementById('processingSection');
+        const resultContainer = document.getElementById('resultContainer');
+        const resultDetails = document.getElementById('resultDetails');
+        const logContainer = document.getElementById('logContainer');
+        const targetNumberInput = document.getElementById('targetNumber');
+        const bugTypeSelect = document.getElementById('bugType');
+        const successModal = document.getElementById('successModal');
+        const sentBugName = document.getElementById('sentBugName');
+        const sentTargetNumber = document.getElementById('sentTargetNumber');
+        const closeSuccessBtn = document.getElementById('closeSuccessBtn');
+        const headerLogo = document.querySelector('.header-logo');
+        
+        // Inisialisasi aplikasi
+        function initApp() {
+            // Tampilkan modal login
+            loginModal.classList.add('active');
+            
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Tambah log awal
+            addLog("[SYSTEM] Aplikasi Always Dilzx Pro dimuat", "info");
+            
+            // Tambah efek hover pada logo
+            setupLogoEffects();
+        }
+        
+        // Setup efek pada logo
+        function setupLogoEffects() {
+            if (headerLogo) {
+                headerLogo.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.1) rotate(5deg)';
+                    this.style.transition = 'transform 0.3s ease';
+                    this.style.boxShadow = '0 0 20px rgba(255, 0, 0, 0.7)';
+                });
+                
+                headerLogo.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1) rotate(0deg)';
+                    this.style.boxShadow = '0 0 15px rgba(0, 0, 0, 0.5)';
+                });
+                
+                headerLogo.addEventListener('click', function() {
+                    // Efek klik pada logo
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1)';
+                    }, 150);
+                    
+                    // Tampilkan notifikasi
+                    showNotification("Always Dilzx Pro - System Active", "info");
+                });
+            }
+        }
+        
+        // Setup semua event listener
+        function setupEventListeners() {
+            // Login
+            loginBtn.addEventListener('click', handleLogin);
+            passwordInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') handleLogin();
+            });
+            
+            // Kirim bug
+            sendBugBtn.addEventListener('click', sendBug);
+            
+            // Tutup modal sukses
+            closeSuccessBtn.addEventListener('click', function() {
+                successModal.classList.remove('active');
+            });
+            
+            // Update log saat bug dipilih
+            bugTypeSelect.addEventListener('change', function() {
+                const bugId = this.value;
+                const bug = appData.bugs[bugId];
+                addLog(`[SYSTEM] Bug dipilih: ${bug.name}`, "info");
+                updateProcessingText(`READY: ${bug.name}`);
+            });
+            
+            // Update log saat nomor target diubah
+            targetNumberInput.addEventListener('input', function() {
+                if (this.value.length >= 10) {
+                    addLog(`[SYSTEM] Target diperbarui: +62${this.value}`, "info");
+                }
+            });
+            
+            // Validasi input nomor telepon
+            targetNumberInput.addEventListener('input', function() {
+                // Hanya angka yang diperbolehkan
+                this.value = this.value.replace(/\D/g, '');
+                
+                // Batasi panjang
+                if (this.value.length > 12) {
+                    this.value = this.value.substring(0, 12);
+                }
+            });
+        }
+        
+        // Handle login
+        function handleLogin() {
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value.trim();
+            
+            // Kredensial default
+            const validUsername = "admin";
+            const validPassword = "dilzx123";
+            
+            if (username === validUsername && password === validPassword) {
+                // Login berhasil
+                appData.isLoggedIn = true;
+                loginModal.classList.remove('active');
+                appContainer.style.display = 'block';
+                
+                // Tampilkan notifikasi
+                showNotification("Login berhasil! Selamat datang di Always Dilzx Pro", "success");
+                
+                // Tambah log
+                addLog("[SYSTEM] User berhasil login", "success");
+                addLog("[SYSTEM] Sistem bug WhatsApp siap digunakan", "info");
+                
+                // Update teks processing
+                const bugId = bugTypeSelect.value;
+                const bug = appData.bugs[bugId];
+                updateProcessingText(`READY: ${bug.name}`);
+                
+            } else {
+                // Login gagal
+                errorMessage.textContent = "Username atau password salah!";
+                usernameInput.value = "";
+                passwordInput.value = "";
+                usernameInput.focus();
+                
+                // Efek gagal
+                loginModal.classList.add('glitch');
+                setTimeout(() => {
+                    loginModal.classList.remove('glitch');
+                }, 300);
+                
+                // Tampilkan notifikasi
+                showNotification("Login gagal! Coba username: admin, password: dilzx123", "error");
+            }
+        }
+        
+        // Fungsi utama: Kirim bug
+        function sendBug() {
+            if (appData.isSendingBug) return;
+            
+            // Validasi input
+            const targetNumber = targetNumberInput.value.trim();
+            const bugId = bugTypeSelect.value;
+            
+            if (targetNumber.length < 10) {
+                showNotification("Nomor target harus minimal 10 digit!", "error");
+                targetNumberInput.focus();
+                return;
+            }
+            
+            if (!targetNumber) {
+                showNotification("Masukkan nomor target terlebih dahulu!", "error");
+                return;
+            }
+            
+            // Mulai proses pengiriman
+            appData.isSendingBug = true;
+            const bug = appData.bugs[bugId];
+            
+            // Update UI
+            sendBugBtn.disabled = true;
+            sendBugBtn.innerHTML = '<i class="fas fa-cog fa-spin"></i> MENGIRIM BUG...';
+            
+            // Update processing section
+            updateProcessingText("MENGIRIM BUG...");
+            processingDots.style.display = "flex";
+            
+            // Tambah log
+            addLog(`[ATTACK] Memulai pengiriman bug ${bug.name} ke +62${targetNumber}`, "warning");
+            
+            // Simulasi proses pengiriman (dengan delay bertahap)
+            setTimeout(() => {
+                updateProcessingText("MENGHUBUNGI SERVER...");
+                addLog("[SYSTEM] Menghubungi server command...", "info");
+            }, 800);
+            
+            setTimeout(() => {
+                updateProcessingText("MENGINJEKSI PAYLOAD...");
+                addLog("[SYSTEM] Menginjeksi payload bug...", "info");
+                
+                // Efek glitch
+                document.body.classList.add('glitch');
+                setTimeout(() => {
+                    document.body.classList.remove('glitch');
+                }, 300);
+            }, 1800);
+            
+            setTimeout(() => {
+                updateProcessingText("MEMBYPASS KEAMANAN WA...");
+                addLog("[SYSTEM] Bypassing keamanan WhatsApp...", "warning");
+            }, 2800);
+            
+            setTimeout(() => {
+                updateProcessingText("MENGIRIM KE TARGET...");
+                addLog("[SYSTEM] Mengirim bug ke perangkat target...", "info");
+            }, 3800);
+            
+            // Proses selesai
+            setTimeout(() => {
+                // Selesai mengirim
+                finishBugSend(bug, targetNumber);
+            }, 4800);
+        }
+        
+        // Selesaikan pengiriman bug
+        function finishBugSend(bug, targetNumber) {
+            // Reset UI
+            sendBugBtn.disabled = false;
+            sendBugBtn.innerHTML = '<i class="fas fa-paper-plane"></i> KIRIM BUG KE TARGET';
+            
+            // Update processing section
+            updateProcessingText("BUG TERKIRIM!");
+            processingDots.style.display = "none";
+            
+            // Tampilkan hasil
+            showResult(bug, targetNumber);
+            
+            // Tampilkan modal sukses
+            sentBugName.textContent = bug.name;
+            sentTargetNumber.textContent = `+62${targetNumber}`;
+            successModal.classList.add('active');
+            
+            // Tambah log sukses
+            addLog(`[SUCCESS] Bug ${bug.name} berhasil dikirim ke +62${targetNumber}`, "success");
+            addLog(`[SYSTEM] Target terinfeksi. Efek: ${bug.effect}`, "success");
+            
+            // Reset flag
+            appData.isSendingBug = false;
+            
+            // Tampilkan notifikasi
+            showNotification(`Bug ${bug.name} berhasil dikirim ke target!`, "success");
+        }
+        
+        // Tampilkan hasil pengiriman
+        function showResult(bug, targetNumber) {
+            // Generate waktu acak untuk efek
+            const deliveryTime = (Math.random() * 2 + 1).toFixed(2);
+            const successChance = bug.successRate;
+            const detectionRisk = bug.detectionRisk;
+            
+            // Buat HTML hasil
+            const resultHTML = `
+                <div class="result-item">
+                    <strong>Bug:</strong> ${bug.name}
+                </div>
+                <div class="result-item">
+                    <strong>Target:</strong> +62${targetNumber}
+                </div>
+                <div class="result-item">
+                    <strong>Waktu Pengiriman:</strong> ${deliveryTime} detik
+                </div>
+                <div class="result-item">
+                    <strong>Success Rate:</strong> ${successChance}%
+                </div>
+                <div class="result-item">
+                    <strong>Risiko Deteksi:</strong> ${detectionRisk}/10
+                </div>
+                <div class="result-item">
+                    <strong>Efek:</strong> ${bug.effect}
+                </div>
+                <div class="result-item">
+                    <strong>Status:</strong> <span style="color: var(--success);">TERKIRIM & AKTIF</span>
+                </div>
+            `;
+            
+            // Tampilkan container hasil
+            resultDetails.innerHTML = resultHTML;
+            resultContainer.style.display = "block";
+            
+            // Scroll ke hasil
+            resultContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Tambah log ke container log
+        function addLog(message, type = "info") {
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${type}`;
+            
+            // Format timestamp
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('id-ID', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            
+            logEntry.textContent = `[${timeStr}] ${message}`;
+            
+            // Tambah ke container log
+            logContainer.appendChild(logEntry);
+            
+            // Scroll ke log terbaru
+            logContainer.scrollTop = logContainer.scrollHeight;
+            
+            // Simpan di memori
+            appData.logs.push({
+                time: now,
+                message: message,
+                type: type
+            });
+            
+            // Batasi log yang ditampilkan
+            const maxLogs = 20;
+            if (logContainer.children.length > maxLogs) {
+                logContainer.removeChild(logContainer.children[0]);
+            }
+        }
+        
+        // Update teks processing
+        function updateProcessingText(text) {
+            processingText.textContent = text;
+        }
+        
+        // Tampilkan notifikasi
+        function showNotification(message, type = "info") {
+            notification.textContent = message;
+            notification.className = "notification";
+            
+            // Atur jenis notifikasi
+            if (type === "success") {
+                notification.classList.add("success");
+            } else if (type === "error") {
+                notification.classList.add("error");
+            } else if (type === "warning") {
+                notification.classList.add("warning");
+            }
+            
+            // Tampilkan
+            notification.classList.add("show");
+            
+            // Sembunyikan setelah beberapa detik
+            setTimeout(() => {
+                notification.classList.remove("show");
+            }, 4000);
+        }
+        
+        // Generate nomor target acak
+        function generateRandomTarget() {
+            const prefixes = ["812", "813", "814", "815", "816", "817", "818", "819", "852", "853", "878", "881"];
+            const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+            const suffix = Math.floor(10000000 + Math.random() * 90000000);
+            const randomNumber = prefix + suffix.toString().substring(0, 8);
+            
+            targetNumberInput.value = randomNumber;
+            addLog(`[SYSTEM] Target acak digenerate: +62${randomNumber}`, "info");
+            showNotification(`Target acak digenerate: +62${randomNumber}`, "info");
+        }
+        
+        // Inisialisasi aplikasi saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', initApp);
+        
+        // Tambah tombol generate target acak
+        document.addEventListener('DOMContentLoaded', function() {
+            const targetSection = document.querySelector('.target-section');
+            const randomBtn = document.createElement('button');
+            randomBtn.innerHTML = '<i class="fas fa-random"></i> Generate Random';
+            randomBtn.style.cssText = `
+                margin-top: 10px;
+                padding: 8px 15px;
+                background: linear-gradient(90deg, var(--secondary), #0066cc);
+                border: none;
+                border-radius: 5px;
+                color: white;
+                cursor: pointer;
+                font-size: 14px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                width: 100%;
+                justify-content: center;
+            `;
+            randomBtn.addEventListener('click', generateRandomTarget);
+            targetSection.appendChild(randomBtn);
+        });
+    </script>
+</body>
+</html>
